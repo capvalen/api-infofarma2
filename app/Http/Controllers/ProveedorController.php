@@ -4,15 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Proveedor;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ProveedorController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Proveedor::all();
+        if($request->has('todos')){
+            return Proveedor::orderBy('id', 'desc')->get();
+        }else{
+            return Proveedor::limit(50)->orderBy('id', 'desc')->get();
+        }
+        
     }
 
     /**
@@ -22,15 +28,23 @@ class ProveedorController extends Controller
     {
         $validated = $request->validate([
             'razonsocial' => 'required|string|max:100',
-            'ruc' => 'required|string|max:20|unique:proveedores',
+            'ruc' => 'nullable|string|max:20|unique:proveedores',
             'direccion' => 'nullable|string|max:255',
             'contacto' => 'nullable|string|max:100',
             'celular' => 'nullable|string|max:20',
             'correo' => 'nullable|string|max:100|email',
             'activo' => 'boolean'
         ]);
+        
+        if (empty($validated['ruc'])) {
+            return Proveedor::create($validated);
+        }
 
-        return Proveedor::create($validated);
+         $proveedor = Proveedor::firstOrCreate(
+            ['ruc' => $validated['ruc']], // Condición para buscar
+            $validated
+        );
+        return $proveedor->refresh();
     }
 
     /**
@@ -48,7 +62,7 @@ class ProveedorController extends Controller
     {
         $validated = $request->validate([
             'razonsocial' => 'sometimes|string|max:100',
-            'ruc' => 'sometimes|string|max:20|unique:proveedores,ruc,' . $proveedor->id,
+            'ruc' => 'nullable|string|max:20|unique:proveedores,ruc,' . $proveedor->id,
             'direccion' => 'nullable|string|max:255',
             'contacto' => 'nullable|string|max:100',
             'celular' => 'nullable|string|max:20',
@@ -65,7 +79,9 @@ class ProveedorController extends Controller
      */
     public function destroy(Proveedor $proveedor)
     {
-        $proveedor->delete();
-        return response()->noContent();
+        $proveedor->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

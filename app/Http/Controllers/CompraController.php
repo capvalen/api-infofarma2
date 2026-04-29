@@ -10,9 +10,16 @@ class CompraController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Compra::with(['proveedor', 'usuario', 'detalles'])->get();
+        $query = Compra::with(['proveedor', 'usuario', 'detalles'])
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
@@ -37,7 +44,10 @@ class CompraController extends Controller
             'activo' => 'boolean'
         ]);
 
-        $compra = Compra::create($validated);
+        $compra = Compra::firstOrCreate(
+            ['serie' => $validated['serie'], 'correlativo' => $validated['correlativo'], 'tipo_comprobante' => $validated['tipo_comprobante']],
+            $validated
+        );
         
         if ($request->has('detalles')) {
             foreach ($request->detalles as $detalle) {
@@ -45,7 +55,7 @@ class CompraController extends Controller
             }
         }
 
-        return $compra->load(['proveedor', 'usuario', 'detalles']);
+        return $compra->load(['proveedor', 'usuario', 'detalles'])->refresh();
     }
 
     /**
@@ -87,7 +97,9 @@ class CompraController extends Controller
      */
     public function destroy(Compra $compra)
     {
-        $compra->delete();
-        return response()->noContent();
+        $compra->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

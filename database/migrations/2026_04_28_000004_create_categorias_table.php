@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('categoria', 100);
             $table->boolean('activo')->default(true);
-            $table->timestamps();
         });
     }
 

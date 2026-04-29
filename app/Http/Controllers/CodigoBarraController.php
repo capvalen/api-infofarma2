@@ -10,9 +10,16 @@ class CodigoBarraController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return CodigoBarra::with('variante')->get();
+        $query = CodigoBarra::with('variante')
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
@@ -25,7 +32,12 @@ class CodigoBarraController extends Controller
             'codigo' => 'required|string|max:50|unique:codigos_barra'
         ]);
 
-        return CodigoBarra::create($validated);
+        $codigoBarra = CodigoBarra::firstOrCreate(
+            ['codigo' => $validated['codigo']],
+            $validated
+        );
+
+        return $codigoBarra->refresh();
     }
 
     /**
@@ -54,7 +66,9 @@ class CodigoBarraController extends Controller
      */
     public function destroy(CodigoBarra $codigoBarra)
     {
-        $codigoBarra->delete();
-        return response()->noContent();
+        $codigoBarra->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Producto;
 use App\Models\ProductoVariante;
 use Illuminate\Http\Request;
 
@@ -10,18 +11,24 @@ class ProductoVarianteController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return ProductoVariante::with(['producto', 'stock', 'codigoBarra'])->get();
+        $query = ProductoVariante::with(['producto', 'stock', 'codigoBarra'])
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, Producto $producto)
     {
         $validated = $request->validate([
-            'producto_id' => 'required|exists:productos,id',
             'nombre' => 'nullable|string|max:100',
             'factor_conversion' => 'integer|min:1',
             'unidad' => 'required|string|max:50',
@@ -29,15 +36,11 @@ class ProductoVarianteController extends Controller
             'gravado' => 'boolean'
         ]);
 
-        $variante = ProductoVariante::create($validated);
-
-        if ($request->has('cantidad')) {
-            $variante->stock()->create(['cantidad' => $request->cantidad]);
-        }
+        $variante = $producto->variantes()->create($validated);
 
         return $variante->load(['producto', 'stock' => function($query) use ($variante) {
             $query->where('variante_id', $variante->id);
-        }, 'codigoBarra']);
+        }, 'codigoBarra'])->refresh();
     }
 
     /**
@@ -80,7 +83,9 @@ class ProductoVarianteController extends Controller
      */
     public function destroy(ProductoVariante $variante)
     {
-        $variante->delete();
-        return response()->noContent();
+        $variante->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

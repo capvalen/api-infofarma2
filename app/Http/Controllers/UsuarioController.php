@@ -11,9 +11,13 @@ class UsuarioController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Usuario::all();
+        if ($request->has('todos')) {
+            return Usuario::orderBy('id', 'desc')->get();
+        } else {
+            return Usuario::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -31,7 +35,12 @@ class UsuarioController extends Controller
 
         $validated['password'] = Hash::make($validated['password']);
         
-        return Usuario::create($validated);
+        $usuario = Usuario::firstOrCreate(
+            ['username' => $validated['username']],
+            $validated
+        );
+
+        return $usuario->refresh();
     }
 
     /**
@@ -68,7 +77,9 @@ class UsuarioController extends Controller
      */
     public function destroy(Usuario $usuario)
     {
-        $usuario->delete();
-        return response()->noContent();
+        $usuario->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

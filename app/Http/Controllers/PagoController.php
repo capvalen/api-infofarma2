@@ -10,9 +10,16 @@ class PagoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Pago::with(['pagable'])->get();
+        $query = Pago::with(['pagable'])
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
@@ -30,7 +37,16 @@ class PagoController extends Controller
             'pagable_type' => 'required|in:App\\Models\\Venta,App\\Models\\Compra'
         ]);
 
-        return Pago::create($validated);
+        if (empty($validated['referencia'])) {
+            return Pago::create($validated);
+        }
+
+        $pago = Pago::firstOrCreate(
+            ['referencia' => $validated['referencia']],
+            $validated
+        );
+
+        return $pago->refresh();
     }
 
     /**
@@ -62,7 +78,9 @@ class PagoController extends Controller
      */
     public function destroy(Pago $pago)
     {
-        $pago->delete();
-        return response()->noContent();
+        $pago->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

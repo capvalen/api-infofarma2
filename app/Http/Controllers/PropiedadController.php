@@ -10,9 +10,13 @@ class PropiedadController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Propiedad::all();
+        if ($request->has('todos')) {
+            return Propiedad::orderBy('id', 'desc')->get();
+        } else {
+            return Propiedad::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -25,7 +29,12 @@ class PropiedadController extends Controller
             'activo' => 'boolean'
         ]);
 
-        return Propiedad::create($validated);
+        $propiedad = Propiedad::firstOrCreate(
+            ['nombre' => $validated['nombre']],
+            $validated
+        );
+
+        return $propiedad->refresh();
     }
 
     /**
@@ -55,7 +64,9 @@ class PropiedadController extends Controller
      */
     public function destroy(Propiedad $propiedad)
     {
-        $propiedad->delete();
-        return response()->noContent();
+        $propiedad->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

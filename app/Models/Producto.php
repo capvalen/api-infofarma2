@@ -4,7 +4,7 @@ namespace App\Models;
 
 class Producto extends \Illuminate\Database\Eloquent\Model
 {
-    protected $guarded = ['id', 'created_at', 'updated_at'];
+    protected $guarded = ['id', 'activo', 'created_at', 'updated_at'];
 
     public function variantes()
     {
@@ -40,4 +40,5 @@ class Producto extends \Illuminate\Database\Eloquent\Model
     {
         return $this->hasMany(Kardex::class, 'producto_variante_id');
     }
+    
 }

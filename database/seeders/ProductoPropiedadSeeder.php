@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\ProductoPropiedad;
+use Illuminate\Support\Facades\DB;
 
 class ProductoPropiedadSeeder extends Seeder
 {
@@ -13,11 +13,13 @@ class ProductoPropiedadSeeder extends Seeder
      */
     public function run(): void
     {
-        ProductoPropiedad::create(['producto_id'=>2, 'propiedad_id'=> 2]);
-        ProductoPropiedad::create(['producto_id'=>3, 'propiedad_id'=> 5]);
-        ProductoPropiedad::create(['producto_id'=>1, 'propiedad_id'=> 6]);
-        ProductoPropiedad::create(['producto_id'=>1, 'propiedad_id'=> 2]);
-        ProductoPropiedad::create(['producto_id'=>1, 'propiedad_id'=> 4]);
-        ProductoPropiedad::create(['producto_id'=>4, 'propiedad_id'=> 2]);
+        DB::table('producto_propiedad')->insert([
+            ['producto_id' => 2, 'propiedad_id' => 2],
+            ['producto_id' => 3, 'propiedad_id' => 5],
+            ['producto_id' => 1, 'propiedad_id' => 6],
+            ['producto_id' => 1, 'propiedad_id' => 2],
+            ['producto_id' => 1, 'propiedad_id' => 4],
+            ['producto_id' => 4, 'propiedad_id' => 2],
+        ]);
     }
 }

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->float('porcentaje')->default(0);
             $table->boolean('perecible')->default(true)->comment('si/no');
             $table->boolean('supervisado')->default(false);
+            $table->boolean('activo')->default(true)->nullable();
             $table->text('observaciones')->nullable();
             $table->timestamps();
         });

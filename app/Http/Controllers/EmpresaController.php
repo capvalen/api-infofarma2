@@ -10,9 +10,13 @@ class EmpresaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Empresa::all();
+        if ($request->has('todos')) {
+            return Empresa::orderBy('id', 'desc')->get();
+        } else {
+            return Empresa::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -55,7 +59,9 @@ class EmpresaController extends Controller
      */
     public function destroy(Empresa $empresa)
     {
-        $empresa->delete();
-        return response()->noContent();
+        $empresa->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

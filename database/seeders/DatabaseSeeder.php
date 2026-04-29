@@ -35,9 +35,11 @@ class DatabaseSeeder extends Seeder
             CompraSeeder::class,
             CompraDetalleSeeder::class,
             PagoSeeder::class,
-						ProductoCategoriaSeeder::class,
-						ProductoPropiedadSeeder::class
-				
+            ProductoCategoriaSeeder::class,
+            ProductoPropiedadSeeder::class,
+            ProductoLaboratorioSeeder::class,
+            ProductoProveedorSeeder::class,
+            PuntajeSeeder::class
         ]);
     }
 }

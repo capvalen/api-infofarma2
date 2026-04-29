@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\ProductoCategoria;
+use Illuminate\Support\Facades\DB;
 
 class ProductoCategoriaSeeder extends Seeder
 {
@@ -13,13 +12,12 @@ class ProductoCategoriaSeeder extends Seeder
      */
     public function run(): void
     {
-        ProductoCategoria::create( [ 'producto_id'=>1, 'categoria_id'=>5]);
-        ProductoCategoria::create( [ 'producto_id'=>1, 'categoria_id'=>5]);
-        ProductoCategoria::create( [ 'producto_id'=>1, 'categoria_id'=>5]);
-        ProductoCategoria::create( [ 'producto_id'=>1, 'categoria_id'=>3]);
-        ProductoCategoria::create( [ 'producto_id'=>2, 'categoria_id'=>1]);
-        ProductoCategoria::create( [ 'producto_id'=>3, 'categoria_id'=>2]);
-        ProductoCategoria::create( [ 'producto_id'=>4, 'categoria_id'=>5]);
-        ProductoCategoria::create( [ 'producto_id'=>5, 'categoria_id'=>1]);
+        DB::table('producto_categoria')->insert([
+            ['producto_id' => 1, 'categoria_id' => 1], // Ibuprofeno -> Analgésicos
+            ['producto_id' => 1, 'categoria_id' => 3], // Ibuprofeno -> Antiinflamatorios
+            ['producto_id' => 2, 'categoria_id' => 1], // Paracetamol -> Analgésicos
+            ['producto_id' => 3, 'categoria_id' => 2], // Amoxicilina -> Antibióticos
+            ['producto_id' => 4, 'categoria_id' => 5], // Omeprazol -> Vitaminas (ejemplo)
+        ]);
     }
 }

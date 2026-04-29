@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('laboratorios', function (Blueprint $table) {
             $table->id();
             $table->string('laboratorio', 100);
-            $table->string('ruc', 20)->unique();
+            $table->string('ruc', 20)->nullable()->unique();
             $table->string('direccion', 255)->nullable();
             $table->string('contacto', 100)->nullable();
             $table->string('celular', 20)->nullable();

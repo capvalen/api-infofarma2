@@ -10,9 +10,13 @@ class CategoriaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Categoria::all();
+        if ($request->has('todos')) {
+            return Categoria::orderBy('id', 'desc')->get();
+        } else {
+            return Categoria::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -25,7 +29,12 @@ class CategoriaController extends Controller
             'activo' => 'boolean'
         ]);
 
-        return Categoria::create($validated);
+        $categoria = Categoria::firstOrCreate(
+            ['categoria' => $validated['categoria']],
+            $validated
+        );
+
+        return $categoria->refresh();
     }
 
     /**
@@ -55,7 +64,9 @@ class CategoriaController extends Controller
      */
     public function destroy(Categoria $categoria)
     {
-        $categoria->delete();
-        return response()->noContent();
+        $categoria->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

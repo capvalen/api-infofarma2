@@ -12,11 +12,11 @@ class ClienteController extends Controller
      */
     public function index(Request $request)
     {
-				if($request->has('todos')){
-					return Cliente::all();
-				}else{
-					return Cliente::limit(50)->get();
-				}
+        if($request->has('todos')){
+            return Cliente::orderBy('id', 'desc')->get();
+        }else{
+            return Cliente::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -44,11 +44,12 @@ class ClienteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(Cliente $cliente)
     {
-        $cliente = Cliente::find($id);
-					return $cliente ?? [];
-				}
+        // $cliente = Cliente::find($id);
+        // return $cliente ?? [];
+        return $cliente;
+    }
 
     /**
      * Update the specified resource in storage.

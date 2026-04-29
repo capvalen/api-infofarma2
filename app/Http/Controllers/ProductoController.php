@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Producto;
+use App\Models\Categoria;
 use Illuminate\Http\Request;
 
 class ProductoController extends Controller
@@ -10,9 +11,16 @@ class ProductoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Producto::with(['variantes', 'propiedades', 'proveedores', 'laboratorios', 'categorias', 'principiosActivos'])->get();
+        $query = Producto::with(['variantes', 'propiedades', 'proveedores', 'laboratorios', 'categorias', 'principiosActivos'])
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
@@ -28,10 +36,37 @@ class ProductoController extends Controller
             'porcentaje' => 'numeric|min:0',
             'alerta_vencimiento' => 'integer|min:0',
             'supervisado' => 'boolean',
-            'observaciones' => 'nullable|string'
+            'observaciones' => 'nullable|string',
+
+            // Validación de variantes (anidadas)
+            'variantes' => 'sometimes|array',
+            'variantes.*.nombre' => 'required_with:variantes|string|max:100',
+            'variantes.*.factor_conversion' => 'required_with:variantes|numeric|min:0',
+            'variantes.*.unidad' => 'required_with:variantes|string|max:50',
+            'variantes.*.precio' => 'required_with:variantes|numeric|min:0',
+            'variantes.*.gravado' => 'boolean'
         ]);
 
-        return Producto::create($validated);
+
+        $producto = Producto::create($validated);
+        $variantes = $validated['variantes'] ?? [];
+        $cantidad = $producto->stock;
+
+        // 2. Crear variantes asociadas (producto_id se asigna automáticamente)
+        if (!empty($variantes)) {
+            //primer stock agregado
+            foreach ($variantes as $varianteData) {
+                $variante = $producto->variantes()->create($varianteData);
+                //$cantidad = $varianteData['cantidad'] ?? 0;
+
+                if ($cantidad !== 0) {
+                    $variante->stock()->create(['cantidad' => $cantidad]);
+                }
+            }
+        }
+
+        return $producto->refresh()
+        ->load(['variantes', 'propiedades', 'proveedores', 'laboratorios', 'categorias', 'principiosActivos']);
     }
 
     /**
@@ -39,7 +74,8 @@ class ProductoController extends Controller
      */
     public function show(Producto $producto)
     {
-        return $producto->load(['variantes', 'propiedades', 'proveedores', 'laboratorios', 'categorias', 'principiosActivos']);
+        return $producto
+        ->load(['variantes', 'propiedades', 'proveedores', 'laboratorios', 'categorias', 'principiosActivos']);
     }
 
     /**
@@ -59,6 +95,9 @@ class ProductoController extends Controller
         ]);
 
         $producto->update($validated);
+
+        
+
         return $producto;
     }
 
@@ -67,7 +106,54 @@ class ProductoController extends Controller
      */
     public function destroy(Producto $producto)
     {
-        $producto->delete();
-        return response()->noContent();
+        $producto->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
+    }
+
+    public function attachCategoria(Producto $producto, Categoria $categoria)
+    {
+        // Verificar si ya existe la relación para evitar duplicados
+        $yaAsignada = $producto->categorias()
+            ->where('categoria_id', $categoria->id)
+            ->exists();
+
+        if ($yaAsignada) {
+            return response()->json([
+                'message' => 'Esta categoría ya está asignada al producto.',
+                'producto_id' => $producto->id,
+                'categoria_id' => $categoria->id
+            ], 409); // 409 Conflict
+        }
+
+        // Insertar en la tabla pivot `producto_categoria`
+        $producto->categorias()->attach($categoria->id);
+
+        return response()->json([
+            'message' => 'Categoría asignada correctamente.',
+            'producto_id' => $producto->id,
+            'categoria_id' => $categoria->id
+        ], 200);
+    }
+    //detach
+    public function detachCategoria(Producto $producto, Categoria $categoria)
+    {
+        // Verificar si la relación existe antes de intentar eliminarla
+        if (!$producto->categorias()->where('categoria_id', $categoria->id)->exists()) {
+            return response()->json([
+                'message' => 'Esta categoría no está asignada a este producto.',
+                'producto_id' => $producto->id,
+                'categoria_id' => $categoria->id
+            ], 409); // 409 Conflict es apropiado para indicar que la acción no se puede realizar porque la relación no existe
+        }
+
+        $producto->categorias()->detach($categoria->id);
+
+        return response()->json([
+            'message' => 'Categoría desvinculada correctamente.',
+            'producto_id' => $producto->id,
+            'categoria_id' => $categoria->id
+        ], 200);
     }
 }

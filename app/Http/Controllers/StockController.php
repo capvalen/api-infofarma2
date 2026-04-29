@@ -10,9 +10,16 @@ class StockController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Stock::with('variante')->get();
+        $query = Stock::with('variante')
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
@@ -25,7 +32,12 @@ class StockController extends Controller
             'cantidad' => 'required|integer'
         ]);
 
-        return Stock::create($validated);
+        $stock = Stock::firstOrCreate(
+            ['variante_id' => $validated['variante_id']],
+            $validated
+        );
+
+        return $stock->refresh();
     }
 
     /**
@@ -54,7 +66,9 @@ class StockController extends Controller
      */
     public function destroy(Stock $stock)
     {
-        $stock->delete();
-        return response()->noContent();
+        $stock->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

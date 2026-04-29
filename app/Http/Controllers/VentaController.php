@@ -10,9 +10,16 @@ class VentaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Venta::with(['cliente', 'usuario', 'detalles'])->get();
+        $query = Venta::with(['cliente', 'usuario', 'detalles'])
+            ->orderBy('id', 'desc');
+
+        if ($request->has('todos')) {
+            return $query->get();
+        } else {
+            return $query->limit(50)->get();
+        }
     }
 
     /**
@@ -36,7 +43,10 @@ class VentaController extends Controller
             'activo' => 'boolean'
         ]);
 
-        $venta = Venta::create($validated);
+        $venta = Venta::firstOrCreate(
+            ['serie' => $validated['serie'], 'correlativo' => $validated['correlativo'], 'tipo_comprobante' => $validated['tipo_comprobante']],
+            $validated
+        );
         
         if ($request->has('detalles')) {
             foreach ($request->detalles as $detalle) {
@@ -44,7 +54,7 @@ class VentaController extends Controller
             }
         }
 
-        return $venta->load(['cliente', 'usuario', 'detalles']);
+        return $venta->load(['cliente', 'usuario', 'detalles'])->refresh();
     }
 
     /**
@@ -85,7 +95,9 @@ class VentaController extends Controller
      */
     public function destroy(Venta $venta)
     {
-        $venta->delete();
-        return response()->noContent();
+        $venta->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

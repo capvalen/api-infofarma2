@@ -15,28 +15,24 @@ return new class extends Migration
             $table->id();
             $table->foreignId('producto_id')->constrained('productos')->onDelete('cascade');
             $table->foreignId('propiedad_id')->constrained('propiedades')->onDelete('cascade');
-            $table->timestamps();
         });
 
         Schema::create('producto_proveedor', function (Blueprint $table) {
             $table->id();
             $table->foreignId('producto_id')->constrained('productos')->onDelete('cascade');
             $table->foreignId('proveedor_id')->constrained('proveedores')->onDelete('cascade');
-            $table->timestamps();
         });
 
         Schema::create('producto_laboratorio', function (Blueprint $table) {
             $table->id();
             $table->foreignId('producto_id')->constrained('productos')->onDelete('cascade');
             $table->foreignId('laboratorio_id')->constrained('laboratorios')->onDelete('cascade');
-            $table->timestamps();
         });
 
         Schema::create('producto_categoria', function (Blueprint $table) {
             $table->id();
             $table->foreignId('producto_id')->constrained('productos')->onDelete('cascade');
             $table->foreignId('categoria_id')->constrained('categorias')->onDelete('cascade');
-            $table->timestamps();
         });
     }
 

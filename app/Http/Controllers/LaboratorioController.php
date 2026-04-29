@@ -10,9 +10,13 @@ class LaboratorioController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Laboratorio::all();
+        if ($request->has('todos')) {
+            return Laboratorio::orderBy('id', 'desc')->get();
+        } else {
+            return Laboratorio::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -22,7 +26,7 @@ class LaboratorioController extends Controller
     {
         $validated = $request->validate([
             'laboratorio' => 'required|string|max:100',
-            'ruc' => 'required|string|max:20|unique:laboratorios',
+            'ruc' => 'nullable|string|max:20|unique:laboratorios',
             'direccion' => 'nullable|string|max:255',
             'contacto' => 'nullable|string|max:100',
             'celular' => 'nullable|string|max:20',
@@ -30,7 +34,16 @@ class LaboratorioController extends Controller
             'activo' => 'boolean'
         ]);
 
-        return Laboratorio::create($validated);
+        if (empty($validated['ruc'])) {
+            return Laboratorio::create($validated);
+        }
+
+        $laboratorio = Laboratorio::firstOrCreate(
+            ['ruc' => $validated['ruc']],
+            $validated
+        );
+
+        return $laboratorio->refresh();
     }
 
     /**
@@ -48,7 +61,7 @@ class LaboratorioController extends Controller
     {
         $validated = $request->validate([
             'laboratorio' => 'sometimes|string|max:100',
-            'ruc' => 'sometimes|string|max:20|unique:laboratorios,ruc,' . $laboratorio->id,
+            'ruc' => 'nullable|string|max:20|unique:laboratorios,ruc,' . $laboratorio->id,
             'direccion' => 'nullable|string|max:255',
             'contacto' => 'nullable|string|max:100',
             'celular' => 'nullable|string|max:20',
@@ -65,7 +78,9 @@ class LaboratorioController extends Controller
      */
     public function destroy(Laboratorio $laboratorio)
     {
-        $laboratorio->delete();
-        return response()->noContent();
+        $laboratorio->update([
+            'activo' => 0
+        ]);
+        return response('Contenido deshabilitado');
     }
 }

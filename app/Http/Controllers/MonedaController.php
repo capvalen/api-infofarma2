@@ -10,9 +10,13 @@ class MonedaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return Moneda::all();
+        if ($request->has('todos')) {
+            return Moneda::orderBy('id', 'desc')->get();
+        } else {
+            return Moneda::limit(50)->orderBy('id', 'desc')->get();
+        }
     }
 
     /**
@@ -25,7 +29,12 @@ class MonedaController extends Controller
             'activo' => 'boolean'
         ]);
 
-        return Moneda::create($validated);
+        $moneda = Moneda::firstOrCreate(
+            ['moneda' => $validated['moneda']],
+            $validated
+        );
+
+        return $moneda->refresh();
     }
 
     /**
@@ -55,10 +64,9 @@ class MonedaController extends Controller
      */
     public function destroy(Moneda $moneda)
     {
-        /* $moneda->delete();
-        return response()->noContent(); */
-				$moneda->update([ 'activo' => 0 ]);
+        $moneda->update([
+            'activo' => 0
+        ]);
         return response('Contenido deshabilitado');
-				
     }
 }
